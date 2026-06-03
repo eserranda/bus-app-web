@@ -1,0 +1,252 @@
+# PROMPT: Refactor Struktur Folder — Aplikasi Pemesanan Tiket Bus
+
+## Instruksi untuk AI
+Sebelum melakukan apapun, gunakan **Context7** untuk mengambil dokumentasi terbaru:
+- `next.js` — App Router, route groups, middleware, layouts
+- `next-auth` 
+
+Resolve library ID terlebih dahulu, lalu query docs sebelum mulai refactor.
+
+---
+
+## Konteks Project
+
+- **Framework:** Next.js versi terbaru (App Router), 
+- **Styling:** Shadcn/ui + Tailwind CSS
+- **Auth:** NextAuth.js v5 (Auth.js beta)
+- **Language:** TypeScript (strict, tidak ada `any`)
+- **Backend:** Golang (belum dikembangkan — skip integrasi BE)
+
+---
+
+## Kondisi Saat Ini
+
+Berikut adalah struktur folder project yang ada sekarang:
+
+```
+./app/(dashboard)/account/page.tsx
+./app/(dashboard)/history/page.tsx
+./app/(dashboard)/account/page.tsx
+./app/(dashboard)/rewards/page.tsx
+./app/(dashboard)/tickets/page.tsx
+./app/(dashboard)/layout.tsx
+./app/(public)/detail/[id]/page.tsx
+./app/(public)/layout.tsx
+./app/(public)/login/error.tsx
+./app/(public)/login/loading.tsx
+./app/(public)/login/page.tsx
+./app/(public)/page.tsx
+./app/(public)/search/page.tsx
+./app/(public)/unauthorized/page.tsx
+./app/admin/bookings/page.tsx
+./app/admin/buses/page.tsx
+./app/admin/layout.tsx
+./app/admin/page.tsx
+./app/admin/routes/page.tsx
+./app/api/auth/[...nextauth]/route.ts
+./app/super-admin/layout.tsx
+./app/super-admin/page.tsx
+./app/super-admin/users/page.tsx
+./app/layout.tsx
+./app/globals.css
+./components/shared/BottomNav.tsx
+./components/ui/button.tsx
+./components/ui/calendar.tsx
+... (shadcn components lainnya)
+./features/auth/...
+./features/public-home/...
+./features/rewards/...
+./features/search/...
+./features/tickets/...
+./features/user/...
+./lib/api/           ← folder kosong
+./lib/config/        ← folder kosong
+./lib/constants/     ← folder kosong
+./lib/utils.ts
+./types/auth.ts
+./types/next-auth.d.ts
+./proxy.ts
+./auth.ts
+./middleware.ts
+```
+
+---
+
+## Target Struktur Baru
+
+```
+app/
+├── (auth)/
+│   ├── login/
+│   │   ├── page.tsx
+│   │   ├── loading.tsx
+│   │   └── error.tsx
+│   └── layout.tsx
+│
+├── (main)/
+│   ├── home/
+│   │   └── page.tsx
+│   ├── search/
+│   │   └── page.tsx
+│   ├── detail/[id]/
+│   │   └── page.tsx
+│   └── layout.tsx
+│
+├── (protected)/
+│   ├── account/
+│   │   └── page.tsx
+│   ├── history/
+│   │   └── page.tsx
+│   ├── tickets/
+│   │   └── page.tsx
+│   ├── rewards/
+│   │   └── page.tsx
+│   └── layout.tsx
+│
+├── (admin)/
+│   ├── admin/
+│   │   ├── bookings/page.tsx
+│   │   ├── buses/page.tsx
+│   │   ├── routes/page.tsx
+│   │   └── page.tsx
+│   ├── super-admin/
+│   │   ├── users/page.tsx
+│   │   └── page.tsx
+│   └── layout.tsx
+│
+├── api/
+│   └── auth/[...nextauth]/route.ts
+├── layout.tsx
+└── globals.css
+
+components/
+├── ui/               ← shadcn (tidak diubah)
+└── shared/
+    ├── layout/
+    │   ├── BottomNav.tsx
+    │   ├── Header.tsx        ← buat placeholder
+    │   └── Sidebar.tsx       ← buat placeholder
+    └── common/
+        ├── LoadingSpinner.tsx ← buat placeholder
+        └── EmptyState.tsx    ← buat placeholder
+
+features/
+├── auth/             ← tidak diubah isinya
+├── home/             ← rename dari public-home
+├── search/           ← tidak diubah isinya
+├── tickets/          ← tidak diubah isinya
+├── rewards/          ← tidak diubah isinya
+├── user/             ← tidak diubah isinya
+└── booking/          ← buat folder baru dengan struktur kosong:
+    ├── components/
+    ├── services/
+    └── types/
+
+lib/
+├── api/
+│   ├── client.ts     ← buat: fetch wrapper ke Golang BE (placeholder, baseURL dari env)
+│   └── endpoints.ts  ← buat: konstanta endpoint (placeholder kosong)
+├── config/
+│   └── site.ts       ← buat: nama app, deskripsi, sosmed (placeholder)
+├── constants/
+│   └── routes.ts     ← buat: semua path route sebagai konstanta string
+└── utils.ts          ← tidak diubah
+
+types/                ← HAPUS folder ini
+public/
+├── images/
+│   └── banner/       ← pindahkan isi dari public/banner/
+└── icons/            ← buat folder kosong
+```
+
+---
+
+## Aturan Refactor
+
+### Yang harus dipindahkan (MOVE)
+| Dari | Ke | Catatan |
+|---|---|---|
+| `app/(public)/login/` | `app/(auth)/login/` | Beserta error.tsx & loading.tsx |
+| `app/(public)/page.tsx` | `app/(main)/home/page.tsx` | Ini adalah halaman utama |
+| `app/(public)/search/` | `app/(main)/search/` | |
+| `app/(public)/detail/` | `app/(main)/detail/` | Termasuk dynamic route `[id]` |
+| `app/(public)/unauthorized/` | `app/(main)/unauthorized/` | |
+| `app/(dashboard)/account/` | `app/(protected)/account/` | Flatten, hilangkan prefix `/account` |
+| `app/(dashboard)/history/` | `app/(protected)/history/` | |
+| `app/(dashboard)/tickets/` | `app/(protected)/tickets/` | |
+| `app/(dashboard)/rewards/` | `app/(protected)/rewards/` | |
+| `app/admin/` | `app/(admin)/admin/` | Masuk route group |
+| `app/super-admin/` | `app/(admin)/super-admin/` | Masuk route group |
+| `features/public-home/` | `features/home/` | Rename folder + update semua import |
+| `components/shared/BottomNav.tsx` | `components/shared/layout/BottomNav.tsx` | |
+| `public/banner/` | `public/images/banner/` | |
+| `types/next-auth.d.ts` | Root (tetap di root) | File deklarasi TS harus di root |
+| `types/auth.ts` | `features/auth/types/` | Cek dulu apakah sudah ada, jika duplikat hapus saja |
+
+### Yang harus dibuat baru (CREATE)
+- `app/(auth)/layout.tsx` — layout kosong/minimal untuk halaman auth (tanpa navbar)
+- `app/(main)/layout.tsx` — layout dengan BottomNav untuk halaman publik
+- `app/(protected)/layout.tsx` — layout dengan auth guard + BottomNav
+- `app/(admin)/layout.tsx` — layout admin panel, gabungkan logic dari dua layout lama
+- `components/shared/layout/Header.tsx` — placeholder komponen
+- `components/shared/layout/Sidebar.tsx` — placeholder komponen
+- `components/shared/common/LoadingSpinner.tsx` — placeholder komponen
+- `components/shared/common/EmptyState.tsx` — placeholder komponen
+- `features/booking/components/.gitkeep`
+- `features/booking/services/.gitkeep`
+- `features/booking/types/.gitkeep`
+- `lib/api/client.ts` — fetch wrapper dengan baseURL dari `process.env.NEXT_PUBLIC_API_URL`, tambahkan komentar `// TODO: Integrasi BE Golang`
+- `lib/api/endpoints.ts` — objek kosong dengan komentar per domain (auth, search, booking, tickets)
+- `lib/config/site.ts` — konstanta nama dan metadata aplikasi
+- `lib/constants/routes.ts` — ekspor semua path sebagai konstanta, contoh: `export const ROUTES = { HOME: '/home', LOGIN: '/login', ... }`
+- `public/icons/.gitkeep`
+
+### Yang harus dihapus (DELETE)
+- `app/(dashboard)/` — seluruh folder setelah isinya dipindahkan
+- `app/(public)/` — seluruh folder setelah isinya dipindahkan
+- `types/` — folder root setelah isinya ditangani
+- `proxy.ts` — pindahkan logikanya ke `lib/api/client.ts` jika ada isinya, lalu hapus
+- `public/file.svg`, `public/globe.svg`, `public/next.svg`, `public/vercel.svg`, `public/window.svg` — asset default Next.js yang tidak dipakai
+
+### Update import (PENTING)
+Setelah memindahkan file, update semua import yang terpengaruh:
+- Rename `features/public-home` → `features/home` → update semua `import ... from '@/features/home/...'`
+- Pindahan komponen `BottomNav` → update semua import yang mereferensikan path lama
+- File `types/auth.ts` → update semua import ke lokasi baru di `features/auth/types/`
+
+---
+
+## Middleware — Update Proteksi Route
+
+Update `middleware.ts` agar sesuai dengan struktur route baru:
+
+```typescript
+// Route yang WAJIB login
+const protectedRoutes = ['/account', '/history', '/tickets', '/rewards', '/booking']
+
+// Route admin
+const adminRoutes = ['/admin']
+const superAdminRoutes = ['/super-admin']
+
+// Route auth (redirect ke /home jika sudah login)
+const authRoutes = ['/login']
+```
+
+---
+
+## Output yang Diharapkan
+
+Lakukan refactor secara berurutan:
+
+1. Buat semua folder baru yang diperlukan
+2. Pindahkan file satu per satu (jangan hapus dulu sebelum dipindahkan)
+3. Update semua import yang terpengaruh
+4. Buat file-file baru (layout, placeholder, lib files)
+5. Hapus folder/file lama yang sudah tidak diperlukan
+6. Update `middleware.ts`
+7. Tampilkan ringkasan: file apa saja yang dipindahkan, dibuat, dan dihapus
+
+Jangan ubah isi/logika dari file yang sudah ada — hanya pindahkan dan update importnya.
+Jangan install package baru.
+Jika ada konflik atau ambiguitas (misalnya file duplikat), tanyakan dulu sebelum melanjutkan.
+

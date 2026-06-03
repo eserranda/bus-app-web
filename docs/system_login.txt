@@ -1,0 +1,417 @@
+# PRD - Authentication Foundation for Bus Ticket Booking Platform
+
+## Project Context
+
+Build a scalable authentication foundation for a bus ticket booking platform.
+
+Current stack:
+
+* Next.js 16.2.2
+* React 19
+* TypeScript
+* TailwindCSS
+* shadcn/ui
+* Auth.js (latest version)
+* PostgreSQL (future backend)
+* Golang backend (future phase)
+
+Backend does not exist yet.
+
+The implementation must be frontend-first and use mock services that can later be replaced by Golang APIs without changing the UI architecture.
+
+---
+
+# IMPORTANT
+
+Before generating code:
+
+Use Context7 to retrieve the latest documentation for:
+
+* Next.js 16 App Router
+* Auth.js latest version
+* Google OAuth Provider
+* TailwindCSS latest
+* shadcn/ui latest
+
+Follow current best practices.
+
+Do not use deprecated APIs.
+
+Use TypeScript everywhere.
+
+---
+
+# Goal
+
+Implement:
+
+* Google Login
+* Session Management
+* Role-based route protection
+* Mock API layer
+* Future-ready architecture
+
+The system must be designed so future authentication providers can be added without major refactoring.
+
+Future providers:
+
+* WhatsApp OTP
+* Email Login
+* Apple Login
+
+---
+
+# Authentication Strategy
+
+Google is only the first authentication provider.
+
+The architecture must NOT assume Google is the only login method.
+
+Create abstractions that allow future providers.
+
+Example:
+
+```ts
+type AuthProvider =
+  | "google"
+  | "whatsapp"
+  | "email";
+```
+
+---
+
+# Roles
+
+Supported roles:
+
+```text
+customer
+admin
+super_admin
+```
+
+Future role:
+
+```text
+operator
+```
+
+---
+
+# Business Rules
+
+Customer:
+
+* Can login using Google
+* Automatically registered on first login
+
+Admin:
+
+* Cannot self-register
+* Will be created by Super Admin in future backend
+
+Super Admin:
+
+* Created manually in future backend
+
+---
+
+# Frontend Folder Structure
+
+Generate a clean scalable structure.
+
+Example:
+
+```text
+src/
+
+├── app/
+├── components/
+├── features/
+│   └── auth/
+├── lib/
+├── services/
+├── types/
+├── hooks/
+├── providers/
+├── middleware/
+└── mocks/
+```
+
+---
+
+# Authentication Flow
+
+User clicks:
+
+Continue with Google
+
+↓
+
+Auth.js Google OAuth
+
+↓
+
+User profile retrieved
+
+↓
+
+Mock backend service called
+
+↓
+
+Mock service returns:
+
+{
+user,
+accessToken,
+refreshToken
+}
+
+↓
+
+Application session created
+
+---
+
+# Mock Backend Layer
+
+Create a service layer that simulates future Golang APIs.
+
+Example:
+
+src/services/auth.service.ts
+
+Functions:
+
+```ts
+loginWithGoogle()
+refreshToken()
+logout()
+getCurrentUser()
+```
+
+Do NOT couple UI directly to Auth.js.
+
+All authentication actions must go through the service layer.
+
+This layer will later be replaced by real Golang APIs.
+
+---
+
+# User Model
+
+Create shared TypeScript types.
+
+```ts
+type Role =
+  | "customer"
+  | "admin"
+  | "super_admin";
+```
+
+User:
+
+```ts
+interface User {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl?: string;
+  role: Role;
+}
+```
+
+---
+
+# Session Model
+
+```ts
+interface SessionUser {
+  id: string;
+  email: string;
+  role: Role;
+}
+```
+
+---
+
+# Route Structure
+
+Public:
+
+```text
+/
+/login
+```
+
+Customer:
+
+```text
+/account
+/profile
+/my-bookings
+```
+
+Admin:
+
+```text
+/admin
+/admin/routes
+/admin/buses
+/admin/bookings
+```
+
+Super Admin:
+
+```text
+/super-admin
+/super-admin/users
+```
+
+---
+
+# Route Protection
+
+Implement middleware.
+
+Rules:
+
+customer:
+customer routes only
+
+admin:
+admin routes
+
+super_admin:
+all routes
+
+Unauthorized:
+redirect to /login
+
+Forbidden:
+redirect to /unauthorized
+
+---
+
+# UI Requirements
+
+Use:
+
+* TailwindCSS
+* shadcn/ui
+
+Create:
+
+1. Login Page
+2. Unauthorized Page
+3. Loading State
+4. Error State
+
+Design goals:
+
+* Clean
+* Modern
+* Responsive
+* Production-ready
+
+---
+
+# Auth.js Requirements
+
+Use:
+
+* Latest Auth.js version
+* Google Provider
+
+Implement:
+
+```text
+Sign In
+Sign Out
+Session Retrieval
+Protected Routes
+```
+
+Use environment variables.
+
+Generate:
+
+.env.example
+
+---
+
+# Mock Data
+
+Create sample users.
+
+Customer:
+
+```json
+{
+  "id": "1",
+  "email": "customer@example.com",
+  "role": "customer"
+}
+```
+
+Admin:
+
+```json
+{
+  "id": "2",
+  "email": "admin@example.com",
+  "role": "admin"
+}
+```
+
+Super Admin:
+
+```json
+{
+  "id": "3",
+  "email": "superadmin@example.com",
+  "role": "super_admin"
+}
+```
+
+---
+
+# Future Backend Contract
+
+Prepare interfaces only.
+
+Do NOT implement backend.
+
+Expected future endpoints:
+
+POST /api/auth/google-sync
+
+POST /api/auth/refresh
+
+POST /api/auth/logout
+
+GET /api/me
+
+These endpoints must be represented by interfaces and service contracts so Golang can be connected later.
+
+---
+
+# Deliverables
+
+Generate:
+
+1. Folder structure
+2. Auth.js configuration
+3. Google login implementation
+4. Middleware protection
+5. Mock authentication service
+6. Shared types
+7. Session handling
+8. Route guards
+9. shadcn UI pages
+10. .env.example
+11. README setup guide
+
+Code must be production-ready, modular, and easy to connect to a future Golang backend.
+
