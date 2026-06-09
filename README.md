@@ -1,4 +1,4 @@
-# BusVelocity.id
+# GoLako.id
 
 Next.js bus ticket booking app with Auth.js foundation, mock auth service, and role-based route protection.
 
