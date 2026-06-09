@@ -1,4 +1,4 @@
-import { signIn } from "@/features/auth/auth.config"
+// Coming soon — Apple Sign In belum diaktifkan
 import { Button } from "@/components/ui/button"
 
 export function AppleSignInButton({ callbackUrl = "/account" }: { callbackUrl?: string }) {
@@ -17,4 +17,3 @@ export function AppleSignInButton({ callbackUrl = "/account" }: { callbackUrl?: 
           </button>
   )
 }
-

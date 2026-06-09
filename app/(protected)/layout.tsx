@@ -37,7 +37,7 @@ export default async function ProtectedLayout({ children }: { children: ReactNod
               </Link>
             ))}
           </nav>
-          <div className="mt-4 hidden md:block">
+          <div className="mt-4 border-t pt-4">
             <SignOutButton />
           </div>
         </aside>

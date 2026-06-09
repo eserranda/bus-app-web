@@ -63,4 +63,3 @@ Detailed auth notes live in `docs/auth_setup.md`.
 npm run lint
 npm run build
 ```
-
