@@ -8,14 +8,12 @@ export type User = {
   name: string
   avatar_url?: string
   role: Role
-  permissions?: string[]
 }
 
 export type SessionUser = {
   id: string
   email: string
   role: Role
-  permissions: string[]
 }
 
 export type AuthTokens = {
@@ -43,11 +41,3 @@ export type GoogleLoginInput = {
   avatar_url?: string
 }
 
-// coming soon
-export type AppleLoginInput = {
-  provider: Extract<AuthProvider, "apple">
-  provider_account_id: string
-  id_token?: string
-  email: string
-  name: string
-}

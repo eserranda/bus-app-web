@@ -7,6 +7,21 @@ export function AuthErrorToast({ error }: { error?: string }) {
     useEffect(() => {
         if (!error) return
 
+        // cek dulu apakah ini popup window yang menerima pesan error dari proses login popup
+        if (window.opener && window.opener !== window) {
+            if (error === "AccessDenied") {
+                // tutup popup dan kirim pesan error ke parent window
+
+                const channel = new BroadcastChannel("auth_popup")
+                channel.postMessage({
+                    type: "AUTH_ERROR",
+                    message: "Koneksi ke server gagal! Periksa backend Golang Anda."
+                })
+                channel.close()
+            }
+            return
+        }
+
         let errorMessage = "Terjadi kesalahan saat masuk. Silakan coba lagi."
 
         // Petakan kode error internal NextAuth menjadi pesan ramah pengguna

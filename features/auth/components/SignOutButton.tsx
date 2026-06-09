@@ -8,14 +8,13 @@ export function SignOutButton() {
   const [isPending, startTransition] = useTransition()
 
   return (
-     <Button 
+    <Button
       onClick={() => startTransition(() => handleLogout())}
       disabled={isPending}
-      variant="outline" 
+      variant="outline"
       className="w-full rounded-2xl"
     >
       {isPending ? "Logging out..." : "Sign out"}
     </Button>
   )
 }
- 

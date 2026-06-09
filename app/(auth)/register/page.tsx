@@ -46,7 +46,11 @@ export default async function RegisterPage({ searchParams, }: {
           </div>
 
           {/* Google — label "Daftar" bukan "Masuk" */}
-          <GoogleSignInButton callbackUrl={callbackUrl ?? "/account"} />
+          <GoogleSignInButton
+            callbackUrl="/account"
+            label="Daftar dengan Google"
+          />
+
           {/* Divider */}
           <div className="flex items-center gap-2.5">
             <div className="h-px flex-1 bg-gray-100" />

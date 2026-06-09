@@ -5,6 +5,8 @@
 
 import type { NextAuthConfig } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
+import { cookies } from "next/headers";
+import { toast } from "sonner";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:9595";
 
@@ -21,7 +23,9 @@ export const authConfig: NextAuthConfig = {
       if (account?.provider !== "google") return true;
 
       try {
-        console.log("[Auth SignIn] Syncing user with BE...");
+        const cookieStore = await cookies();
+        const deviceInfoCookie = cookieStore.get("auth_device_info");
+        const deviceInfo = deviceInfoCookie?.value || "unknown";
 
         const payload = {
           provider: "google",
@@ -30,9 +34,8 @@ export const authConfig: NextAuthConfig = {
           email: user.email,
           name: user.name,
           avatar_url: user.image,
+          device_info: deviceInfo,
         };
-
-        console.log("[Auth SignIn] Sending payload to BE:", JSON.stringify(payload, null, 2));
 
         const response = await fetch(`${API_BASE_URL}/api/auth/google-sync`, {
           method: "POST",
@@ -41,25 +44,23 @@ export const authConfig: NextAuthConfig = {
         });
 
         if (!response.ok) {
+          toast.error("Login Gagal: Tidak bisa sinkron dengan server")
           console.error("[Auth SignIn] BE returned error:", response.status);
-          return true;
+          return false; // ← blokir login jika BE error
         }
 
         const data = await response.json();
 
-        console.log("[Auth SignIn] BE Response:", JSON.stringify(data, null, 2));
-
-        // Simpan data BE ke account sementara.
-        // Data ini hanya tersedia di callback jwt() saat login pertama.
-        (account as any).access_token = data.access_token; // Access token 
-        (account as any).refresh_token = data.refresh_token; // Refresh token
-        (account as any).user_id = data.user?.id; // User ID dari BE
-        (account as any).user_profile = data.user; // Profil user dari BE (id, name, email, avatar_url, role)
+        (account as any).access_token = data.access_token;
+        (account as any).refresh_token = data.refresh_token;
+        (account as any).user_id = data.user?.id;
+        (account as any).user_profile = data.user;
 
         return true;
       } catch (error) {
+        toast.error("Login Gagal: Tidak bisa menghubungi server")
         console.error("[Auth SignIn] Failed to sync with BE:", error);
-        return true;
+        return false; // ← blokir login jika BE tidak bisa dihubungi
       }
     },
 
@@ -126,7 +127,7 @@ export const authConfig: NextAuthConfig = {
 
   pages: {
     signIn: "/login",
-    error: "/login/error",
+    error: "/login",
   },
 
   session: {

@@ -52,7 +52,7 @@ export async function handleLogout() {
     } catch (error) {
         console.error("[Logout Action] Error:", error)
     } finally {
-        await signOut({ redirectTo: "/login" })
+        await signOut({ redirectTo: "/" })
     }
 }
 

@@ -1,6 +1,5 @@
 import { auth } from "@/features/auth"
 import { SignOutButton } from "@/features/auth/components/SignOutButton"
-import { userService } from "@/features/user/services/userService"
 
 export default async function DashboardAccountPage() {
     // const profile = await userService.getProfile()
@@ -11,6 +10,7 @@ export default async function DashboardAccountPage() {
 
     return (
         <div>
+            {/* <PopupNotifier /> */}
             <h2 className="text-2xl font-bold text-gray-900">Informasi Akun</h2>
             <p className="mt-2 text-gray-500">Data profil pengguna.</p>
 
